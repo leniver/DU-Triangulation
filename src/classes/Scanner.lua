@@ -19,6 +19,7 @@
 ---@field offsetTop number
 ---@field angle number
 ---@field fontSize number
+---@field scale number size of the ring and texts (1: normal), from triangulationSize
 ---@field backgroundColor string
 ---@field style string the overlay's CSS, built by updateStyle()
 ---@field hiddenOutput {style: string, html: string} what render() returns while hidden
@@ -35,7 +36,11 @@ local ASSISTED_MIN, ASSISTED_MAX = MIN_SPACING + 5, 50
 local ASSISTED_SIDE_STEP = 5 -- the 4th assisted waypoint is also moved this far to the side, in metres
 local FAST_SCROLL = 5 -- the mouse wheel moves the slider this many times faster while Shift is held
 local GAUGE_HEIGHT = 28.5 -- height of the game's scanner gauge, in % of the screen height (vh)
-local SLIDER_OFFSET = 3 -- moves the slider's glyph onto its height, in % of the gauge
+local SLIDER_OFFSET = 3 -- moves the slider's ring onto its height, in % of the gauge
+-- The game draws its gauge over this overlay, so the ring has to be larger than the ore's dot
+-- (1.3 vh wide) to be seen around it.
+local RING_SIZE = 2.3 -- outer diameter of the slider's ring, in % of the screen height (vh)
+local MIN_SIZE, MAX_SIZE = 75, 200 -- limits of triangulationSize, in %: below 75 the dot would hide the ring
 
 --- Height of the slider for a distance, in % of the gauge from its bottom. The game's gauge isn't
 --- linear; this curve follows it (0 m: 0 %, 240 m: 54 %, 480 m: 95 %).
@@ -64,10 +69,10 @@ function Scanner:init(system, player, translator)
 
     self.selected = {}
     self.selected[0] = "<span style='color:white'>➀➁➂➃</span>"
-    self.selected[1] = "<span style='color:#eca943'>➊</span>➁➂➃"
-    self.selected[2] = "<span style='color:#eca943'>➊➋</span>➂➃"
-    self.selected[3] = "<span style='color:#eca943'>➊➋➌</span>➃"
-    self.selected[4] = "<span style='color:#498aff'>➊➋➌➍</span>"
+    self.selected[1] = "<span style='color:#ffb833'>➊</span>➁➂➃"
+    self.selected[2] = "<span style='color:#ffb833'>➊➋</span>➂➃"
+    self.selected[3] = "<span style='color:#ffb833'>➊➋➌</span>➃"
+    self.selected[4] = "<span style='color:#7db0ff'>➊➋➌➍</span>"
 
     self.altDown = false
     self.shiftDown = false
@@ -76,6 +81,7 @@ function Scanner:init(system, player, translator)
     self.lastError = nil
 
     self.backgroundColor = Tools.toRGB(triangulationBackgroundColor)
+    self.scale = clamp(triangulationSize, MIN_SIZE, MAX_SIZE) / 100
     self:initializeOffets(false)
 
     self.hiddenOutput = {
@@ -356,40 +362,84 @@ function Scanner:updateStyle()
             width: 15em;
         }
             #triangulation .slider {
-            color:#eca943;
-                display: block;
-            left: -8px;
+            color: #ffb833;
+            height: 1em;
+            left: 0;
+            line-height: 1em;
             position: absolute;
         }
-            #triangulation .slider i{
-            font-size: 0.8em;
+            #triangulation .ring {
+            border: 0.3vh solid #ffb833;
+            border-radius: 50%;
+            box-shadow: 0 0 0 0.15vh rgba(0,0,0,.85), inset 0 0 0 0.15vh rgba(0,0,0,.85);
+            box-sizing: border-box;
+            height: ]] .. RING_SIZE .. [[vh;
+            left: 0;
+            position: absolute;
+            top: 50%;
+            transform: translate(-50%, -50%) scale(]] .. self.scale .. [[);
+            width: ]] .. RING_SIZE .. [[vh;
         }
-            #triangulation .slider span{
-            margin-left: 8em;
+            #triangulation .pointer {
+            background: #ffb833;
+            box-shadow: 0 0 0 0.15vh rgba(0,0,0,.85);
+            height: 0.3vh;
+            left: 8em;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.6em;
         }
-            #triangulation .status{
+            #triangulation .distance {
+            background: rgba(]] .. self.backgroundColor .. [[,.8);
+            border: 0.2vh solid #ffb833;
+            font-size: 1.3em;
             font-weight: bold;
+            left: 7.4em;
+            line-height: 1em;
+            padding: 0.2em 0.4em;
+            position: absolute;
+            text-shadow: 0 0 3px #000;
+            top: 50%;
+            transform: translateY(-50%) scale(]] .. self.scale .. [[);
+            transform-origin: 0 50%;
+            white-space: nowrap;
+        }
+            #triangulation .status {
+            background: rgba(]] .. self.backgroundColor .. [[,.8);
+            bottom: 100%;
+            box-sizing: border-box;
+            font-size: ]] .. 1.1 * self.scale .. [[em;
+            font-weight: bold;
+            left: 0;
+            margin-bottom: 4px;
             padding: 5px;
             position: absolute;
             text-align: center;
+            text-shadow: 0 0 3px #000;
             width: 100%;
         }
-            #triangulation .status.ready{
-            color: #0CA313;
+            #triangulation .status.ready {
+            color: #3ee04a;
         }
-            #triangulation .status.error{
-            color: red;
+            #triangulation .status.error {
+            color: #ff6257;
         }
-            #triangulation .status.calibration{
-            color: #498aff;
+            #triangulation .status.calibration {
+            color: #7db0ff;
         }
-            #triangulation p{
-                display: block;
-                position: absolute;
-                text-align: right;
-                top: calc(]] .. GAUGE_HEIGHT .. [[vh + 5px);
-                width: 100%;
-            }
+            #triangulation p {
+            display: block;
+            font-size: 1.4em;
+            margin: 0;
+            position: absolute;
+            right: 0;
+            text-shadow: 0 0 3px #000, 0 0 3px #000;
+            top: calc(]] .. GAUGE_HEIGHT .. [[vh + 8px);
+            transform: scale(]] .. self.scale .. [[);
+            transform-origin: 0 0;
+            white-space: nowrap;
+        }
          ]]
 end
 
@@ -418,7 +468,11 @@ function Scanner:render()
         html = [[
         <div id="triangulation">	 	
         ]] .. status .. [[
-        <div class="slider" style="top: ]] .. sliderTop .. [[vh">◯<span>━━[ <i>]] .. self.distance .. [[</i> ]</span></div>
+        <div class="slider" style="top: ]] .. sliderTop .. [[vh">
+            <div class="ring"></div>
+            <div class="pointer"></div>
+            <div class="distance">]] .. self.distance .. [[</div>
+        </div>
         <p>]] .. self.selected[min(#self.points, 4)] .. [[</p>
         </div>]]
     }

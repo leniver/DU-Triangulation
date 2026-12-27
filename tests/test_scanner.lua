@@ -176,3 +176,21 @@ test("the calibration angle stays a clean hundredth", function()
     assertEqual(tostring(scanner.angle), "20.85")
     assertEqual(system.printed[#system.printed], "Angle: 20.85°")
 end)
+
+test("the slider shows a ring and the distance", function()
+    local scanner = shownScanner()
+    scanner.distance = 203
+    local html = scanner:render().html
+    assertTrue(html:find('<div class="ring"></div>', 1, true) ~= nil, "no ring")
+    assertTrue(html:find('<div class="distance">203</div>', 1, true) ~= nil, "no distance")
+end)
+
+test("triangulationSize scales the ring within its limits", function()
+    loadWidgets()
+    for size, scale in pairs({ [100] = "1.0", [150] = "1.5", [10] = "0.75", [900] = "2.0" }) do
+        triangulationSize = size
+        local scanner = Scanner:new(FakeSystem(), FakePlayer({ 0, 0, 0 }), Translator:new("en"))
+        assertTrue(scanner.style:find("translate(-50%, -50%) scale(" .. scale .. ")", 1, true) ~= nil, "size " .. size)
+    end
+    triangulationSize = 100
+end)
