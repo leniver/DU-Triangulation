@@ -33,8 +33,8 @@ The help panel (`option9`, Alt+9 by default) shows the keys bound on your comput
 
 1. Press `speeddown` to show the triangulation. A waypoint is set where you stand: the first reading
    is taken there.
-2. Take out the mining tool's scanner. Turn the mouse wheel until the slider is on the gauge's
-   reading (hold Shift to move it 5 times faster). The number on the slider is the distance in metres.
+2. Take out the mining tool's scanner. Turn the mouse wheel until the slider's ring is around the
+   ore's dot on the gauge (hold Shift to move it 5 times faster). The number on the slider is the distance in metres.
 3. Press `speedup` to add the reading. The waypoint moves to the next place of the pattern: walk
    there and repeat. The 4th place is higher than the others (25 m with the default settings: use
    the jetpack).
@@ -80,6 +80,7 @@ resolutions and computed for the others. If it is off on your screen:
 | `triangulationLeft`             | `0`     | Overlay offset from the left, in pixels. 0: automatic.         |
 | `triangulationTop`              | `0`     | Overlay offset from the top, in pixels. 0: automatic.          |
 | `triangulationFontSize`         | `0`     | Overlay font size, in pixels. 0: automatic.                    |
+| `triangulationSize`             | `100`   | Size of the ring and texts, 75 to 200 %. Keeps the alignment.  |
 | `triangulationAngle`            | `0`     | Overlay angle, in degrees. 0: automatic.                       |
 | `assistedTriangulationDistance` | `25`    | Distance between the readings of the pattern, 25 to 50 metres. |
 

@@ -12,6 +12,7 @@
         "triangulationLeft",
         "triangulationTop",
         "triangulationFontSize",
+        "triangulationSize",
         "triangulationAngle",
         "assistedTriangulationDistance"
     ],
